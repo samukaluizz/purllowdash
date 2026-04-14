@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ControlPurllow</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --yellow: #F5C518;
+  --yellow-light: #FFF3A8;
+  --yellow-dark: #C99A00;
+  --purple: #6B21A8;
+  --purple-light: #EDE9FE;
+  --purple-mid: #9333EA;
+  --purple-dark: #3B0764;
+  --bg: #0F0A1A;
+  --bg2: #1A1129;
+  --bg3: #241A38;
+  --bg4: #2E2248;
+  --card: #1E1530;
+  --border: rgba(107,33,168,0.3);
+  --border-y: rgba(245,197,24,0.2);
+  --text: #F3F0FF;
+  --text2: #B8A8D8;
+  --text3: #7B6AA0;
+  --success: #22C55E;
+  --danger: #EF4444;
+  --info: #38BDF8;
+  --font-h: 'Syne', sans-serif;
+  --font-b: 'DM Sans', sans-serif;
+  --r: 12px;
+  --r-lg: 18px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-b); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* === AUTH SCREEN === */
+#auth-screen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 30% 20%, rgba(107,33,168,0.35) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 80%, rgba(245,197,24,0.12) 0%, transparent 50%),
+              var(--bg);
+  padding: 1rem;
+}
+.auth-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg);
+  padding: 2.5rem; width: 100%; max-width: 420px; position: relative; overflow: hidden;
+}
+.auth-card::before {
+  content:''; position:absolute; top:-1px; left:20%; right:20%; height:2px;
+  background: linear-gradient(90deg, transparent, var(--yellow), transparent);
+}
+.logo { display: flex; align-items: center; gap: 10px; margin-bottom: 2rem; }
+.logo-icon {
+  width: 42px; height: 42px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--purple), var(--purple-mid));
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.logo-text { font-family: var(--font-h); font-size: 22px; font-weight: 800; color: var(--text); }
+.logo-text span { color: var(--yellow); }
+.auth-title { font-family: var(--font-h); font-size: 24px; font-weight: 700; margin-bottom: 0.3rem; }
+.auth-sub { color: var(--text2); font-size: 14px; margin-bottom: 1.8rem; }
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.field input, .field select {
+  width: 100%; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 11px 14px; color: var(--text);
+  font-family: var(--font-b); font-size: 14px; outline: none; transition: border-color 0.2s;
+}
+.field input:focus, .field select:focus { border-color: var(--purple-mid); }
+.field input::placeholder { color: var(--text3); }
+.btn-primary {
+  width: 100%; background: linear-gradient(135deg, var(--yellow-dark), var(--yellow));
+  color: var(--purple-dark); border: none; border-radius: var(--r); padding: 13px;
+  font-family: var(--font-h); font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity 0.2s; letter-spacing: 0.02em;
+}
+.btn-primary:hover { opacity: 0.9; }
+.auth-demo { margin-top: 1.2rem; font-size: 12px; color: var(--text3); text-align: center; }
+.demo-pill {
+  display: inline-block; background: var(--bg3); border: 1px solid var(--border); border-radius: 6px;
+  padding: 3px 8px; font-size: 11px; color: var(--text2); cursor: pointer; margin: 2px;
+}
+.demo-pill:hover { border-color: var(--yellow); color: var(--yellow); }
+
+/* === APP LAYOUT === */
+#app { display: none; min-height: 100vh; }
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0; width: 210px;
+  background: var(--bg2); border-right: 1px solid var(--border); z-index: 100;
+  display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden;
+  transition: transform 0.3s;
+}
+.sidebar-logo { padding: 1rem 1rem 0.8rem; }
+.sidebar-logo .logo { gap: 8px; }
+.sidebar-logo .logo-text { white-space: nowrap; font-size: 15px !important; }
+.sidebar-logo { padding: 1rem 1rem 0.8rem; border-bottom: 1px solid var(--border); }
+.nav-section { padding: 0.6rem 0.8rem; }
+.nav-label { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; padding: 0.8rem 0.5rem 0.3rem; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px;
+  font-size: 14px; color: var(--text2); cursor: pointer; transition: all 0.15s; margin-bottom: 2px;
+}
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active { background: linear-gradient(135deg, var(--purple), var(--purple-mid)); color: white; font-weight: 500; }
+.nav-item .ni { font-size: 16px; width: 20px; text-align: center; }
+.nav-badge { margin-left: auto; background: var(--danger); color: white; font-size: 10px; font-weight: 700; border-radius: 10px; padding: 1px 6px; }
+.sidebar-footer { margin-top: auto; padding: 1rem; border-top: 1px solid var(--border); }
+.user-chip { display: flex; align-items: center; gap: 10px; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--purple), var(--yellow)); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: white; flex-shrink: 0; }
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-role { font-size: 11px; color: var(--text3); }
+.btn-logout { background: none; border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; font-size: 11px; color: var(--text3); cursor: pointer; transition: all 0.15s; }
+.btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+/* === MAIN CONTENT === */
+.main { margin-left: 210px; padding: 1.5rem; min-height: 100vh; }
+.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+.page-title { font-family: var(--font-h); font-size: 22px; font-weight: 700; }
+.page-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.btn { border-radius: var(--r); padding: 9px 16px; font-size: 13px; font-weight: 500; font-family: var(--font-b); cursor: pointer; border: none; transition: all 0.15s; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-yellow { background: var(--yellow); color: var(--purple-dark); font-weight: 700; }
+.btn-yellow:hover { background: var(--yellow-dark); }
+.btn-outline { background: none; border: 1px solid var(--border); color: var(--text2); }
+.btn-outline:hover { border-color: var(--purple-mid); color: var(--text); }
+.btn-ghost { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 13px; padding: 5px 8px; border-radius: 7px; }
+.btn-ghost:hover { background: var(--bg3); color: var(--text); }
+.btn-danger { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: var(--danger); }
+.btn-danger:hover { background: rgba(239,68,68,0.25); }
+.btn-success { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3); color: var(--success); }
+
+/* CARDS */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.3rem; }
+.card-sm { padding: 1rem; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+.kpi { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.2rem; position: relative; overflow: hidden; }
+.kpi::after { content:''; position:absolute; bottom:0; left:0; right:0; height:3px; }
+.kpi.yellow::after { background: linear-gradient(90deg, transparent, var(--yellow), transparent); }
+.kpi.purple::after { background: linear-gradient(90deg, transparent, var(--purple-mid), transparent); }
+.kpi.green::after { background: linear-gradient(90deg, transparent, var(--success), transparent); }
+.kpi.red::after { background: linear-gradient(90deg, transparent, var(--danger), transparent); }
+.kpi-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.5rem; }
+.kpi-value { font-family: var(--font-h); font-size: 26px; font-weight: 800; margin-bottom: 0.2rem; }
+.kpi-change { font-size: 12px; }
+.kpi-change.up { color: var(--success); }
+.kpi-change.down { color: var(--danger); }
+.kpi-icon { position: absolute; right: 1rem; top: 1rem; font-size: 28px; opacity: 0.25; }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); font-weight: 500; }
+td { padding: 11px 12px; border-bottom: 1px solid rgba(107,33,168,0.12); color: var(--text2); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(107,33,168,0.06); }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-green { background: rgba(34,197,94,0.15); color: var(--success); border: 1px solid rgba(34,197,94,0.2); }
+.badge-red { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid rgba(239,68,68,0.2); }
+.badge-yellow { background: rgba(245,197,24,0.15); color: var(--yellow-dark); border: 1px solid rgba(245,197,24,0.2); }
+.badge-purple { background: var(--purple-light); color: var(--purple); border: 1px solid rgba(107,33,168,0.2); }
+.badge-gray { background: var(--bg3); color: var(--text3); border: 1px solid var(--border); }
+
+/* CHARTS */
+.chart-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+.mini-chart { height: 140px; display: flex; align-items: flex-end; gap: 4px; padding: 0.5rem 0 0; }
+.bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bar { border-radius: 4px 4px 0 0; width: 100%; transition: height 0.5s; }
+.bar-lbl { font-size: 9px; color: var(--text3); }
+.donut-wrap { display: flex; align-items: center; justify-content: center; gap: 1.5rem; flex: 1; }
+.donut-svg { flex-shrink: 0; }
+.donut-legend { display: flex; flex-direction: column; gap: 6px; }
+.donut-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text2); }
+.donut-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* FILTERS */
+.filter-row { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+.filter-btn { background: var(--bg2); border: 1px solid var(--border); border-radius: 20px; padding: 5px 14px; font-size: 12px; color: var(--text3); cursor: pointer; transition: all 0.15s; }
+.filter-btn.active { background: var(--purple-mid); border-color: var(--purple-mid); color: white; font-weight: 500; }
+.filter-btn:hover:not(.active) { border-color: var(--purple-mid); color: var(--text); }
+.search-box { flex: 1; min-width: 160px; max-width: 260px; position: relative; }
+.search-box input { width: 100%; background: var(--bg2); border: 1px solid var(--border); border-radius: 20px; padding: 6px 12px 6px 32px; font-size: 13px; color: var(--text); font-family: var(--font-b); outline: none; }
+.search-box::before { content: '🔍'; position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; pointer-events: none; }
+
+/* ALERT */
+.alert-low { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: var(--r); padding: 10px 14px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text2); margin-bottom: 1rem; }
+.alert-low strong { color: var(--danger); }
+
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.modal { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.8rem; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; }
+.modal-title { font-family: var(--font-h); font-size: 18px; font-weight: 700; margin-bottom: 1.2rem; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 1.5rem; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+/* TABS */
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 1.2rem; }
+.tab { padding: 9px 16px; font-size: 13px; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; }
+.tab.active { color: var(--yellow); border-bottom-color: var(--yellow); font-weight: 500; }
+.tab:hover:not(.active) { color: var(--text); }
+
+/* SECTION */
+.section { display: none; }
+.section.active { display: block; }
+
+/* PROGRESS */
+.progress-bar { height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s; }
+
+/* LINE CHART */
+.line-chart { position: relative; height: 160px; }
+.line-chart svg { width: 100%; height: 100%; }
+
+/* ACTIONS */
+.action-row { display: flex; gap: 6px; }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .kpi-grid { grid-template-columns: repeat(2,1fr); }
+  .chart-grid { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+}
+.hamburger { display: none; background: none; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; color: var(--text2); cursor: pointer; font-size: 16px; }
+@media (max-width: 900px) { .hamburger { display: flex; align-items: center; } }
+.overlay-menu { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; }
+.overlay-menu.open { display: block; }
+
+/* SPARKLINE */
+.sparkline { width: 80px; height: 28px; }
+
+/* NOTIFY */
+.notify { position: fixed; top: 1rem; right: 1rem; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 12px 16px; font-size: 13px; z-index: 300; transform: translateX(120%); transition: transform 0.3s; max-width: 260px; }
+.notify.show { transform: translateX(0); }
+.notify.success { border-left: 3px solid var(--success); }
+.notify.error { border-left: 3px solid var(--danger); }
+.notify.info { border-left: 3px solid var(--yellow); }
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="logo">
+      <div class="logo-icon">🍺</div>
+      <div class="logo-text">Control<span>Purllow</span></div>
+    </div>
+    <div class="auth-title">Bem-vindo de volta</div>
+    <div class="auth-sub">Entre com sua conta para acessar o sistema</div>
+    <div class="field">
+      <label>E-mail</label>
+      <input type="email" id="login-email" placeholder="seu@email.com" value="admin@empresa.com">
+    </div>
+    <div class="field">
+      <label>Senha</label>
+      <input type="password" id="login-pass" placeholder="••••••••" value="admin123">
+    </div>
+    <div class="field">
+      <label>Empresa</label>
+      <select id="login-company">
+        <option>Distribuidora Cervejeira Ltda.</option>
+        <option>Bar do Zé & Filhos</option>
+        <option>Empório Bebidas Premium</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Entrar no Sistema</button>
+    <div class="auth-demo">
+      <div style="margin-bottom:6px;">Logins de demonstração:</div>
+      <span class="demo-pill" onclick="fillDemo('admin')">👑 Administrador</span>
+      <span class="demo-pill" onclick="fillDemo('user')">👤 Usuário Padrão</span>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="overlay-menu" id="overlay" onclick="closeSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo">
+        <div class="logo-text" style="font-size:18px;">Control<span>Purllow</span></div>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <div class="nav-item active" onclick="goTo('dashboard')"><span class="ni">📊</span> Dashboard</div>
+      <div class="nav-item" onclick="goTo('estoque')"><span class="ni">📦</span> Estoque <span class="nav-badge" id="badge-alerta" style="display:none">3</span></div>
+      <div class="nav-item" onclick="goTo('financeiro')"><span class="ni">💰</span> Financeiro</div>
+      <div class="nav-item" onclick="goTo('fornecedores')"><span class="ni">🤝</span> Fornecedores</div>
+    </div>
+    <div class="nav-section" id="admin-nav">
+      <div class="nav-label">Administração</div>
+      <div class="nav-item" onclick="goTo('usuarios')"><span class="ni">👥</span> Usuários</div>
+      <div class="nav-item" onclick="goTo('relatorios')"><span class="ni">📄</span> Relatórios</div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar" id="user-avatar">A</div>
+        <div class="user-info">
+          <div class="user-name" id="user-name-display">Administrador</div>
+          <div class="user-role" id="user-role-display">Admin · Distribuidora</div>
+        </div>
+        <button class="btn-logout" onclick="doLogout()">Sair</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <button class="hamburger" onclick="openSidebar()">☰</button>
+      </div>
+      <div id="page-header">
+        <div class="page-title">Dashboard</div>
+        <div class="page-sub">Visão geral do seu negócio • <span id="current-date"></span></div>
+      </div>
+      <div id="topbar-actions"></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="section active" id="sec-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi yellow">
+          <div class="kpi-icon">💰</div>
+          <div class="kpi-label">Lucro Total (Mês)</div>
+          <div class="kpi-value">R$ 18.420</div>
+          <div class="kpi-change up">▲ 12% vs mês anterior</div>
+        </div>
+        <div class="kpi purple">
+          <div class="kpi-icon">📦</div>
+          <div class="kpi-label">Itens em Estoque</div>
+          <div class="kpi-value">2.847</div>
+          <div class="kpi-change down">▼ 3% esta semana</div>
+        </div>
+        <div class="kpi green">
+          <div class="kpi-icon">💳</div>
+          <div class="kpi-label">Receita (Mês)</div>
+          <div class="kpi-value">R$ 47.300</div>
+          <div class="kpi-change up">▲ 8% vs mês anterior</div>
+        </div>
+        <div class="kpi red">
+          <div class="kpi-icon">⚠️</div>
+          <div class="kpi-label">Alertas de Estoque</div>
+          <div class="kpi-value" style="color:var(--danger)">3</div>
+          <div class="kpi-change" style="color:var(--text3)">Produtos abaixo do mínimo</div>
+        </div>
+      </div>
+      <div class="chart-grid">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+            <div>
+              <div style="font-family:var(--font-h);font-weight:600;font-size:15px;">Receita vs Despesas</div>
+              <div style="font-size:12px;color:var(--text3);">Últimos 7 dias</div>
+            </div>
+            <div class="filter-btn active" style="font-size:11px;cursor:default;">Semana</div>
+          </div>
+          <div class="mini-chart" id="bar-chart"></div>
+          <div style="display:flex;gap:1rem;margin-top:8px;font-size:11px;color:var(--text3);">
+            <span style="display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:var(--yellow);display:inline-block;"></span>Receita</span>
+            <span style="display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:var(--purple-mid);display:inline-block;"></span>Despesas</span>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-family:var(--font-h);font-weight:600;font-size:15px;margin-bottom:0.2rem;">Por Categoria</div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:1rem;">Distribuição de vendas</div>
+          <div class="donut-wrap">
+            <svg class="donut-svg" width="110" height="110" viewBox="0 0 110 110">
+              <circle cx="55" cy="55" r="40" fill="none" stroke="var(--bg3)" stroke-width="18"/>
+              <circle cx="55" cy="55" r="40" fill="none" stroke="var(--yellow)" stroke-width="18" stroke-dasharray="100 152" stroke-dashoffset="0" transform="rotate(-90 55 55)"/>
+              <circle cx="55" cy="55" r="40" fill="none" stroke="var(--purple-mid)" stroke-width="18" stroke-dasharray="70 182" stroke-dashoffset="-100" transform="rotate(-90 55 55)"/>
+              <circle cx="55" cy="55" r="40" fill="none" stroke="var(--success)" stroke-width="18" stroke-dasharray="52 200" stroke-dashoffset="-170" transform="rotate(-90 55 55)"/>
+              <text x="55" y="50" text-anchor="middle" font-size="16" font-weight="700" fill="var(--text)" font-family="Syne">41%</text>
+              <text x="55" y="64" text-anchor="middle" font-size="9" fill="var(--text3)" font-family="DM Sans">cervejas</text>
+            </svg>
+            <div class="donut-legend">
+              <div class="donut-item"><div class="donut-dot" style="background:var(--yellow)"></div>Cerveja 41%</div>
+              <div class="donut-item"><div class="donut-dot" style="background:var(--purple-mid)"></div>Destilados 29%</div>
+              <div class="donut-item"><div class="donut-dot" style="background:var(--success)"></div>Refrig. 21%</div>
+              <div class="donut-item"><div class="donut-dot" style="background:var(--text3)"></div>Outros 9%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-family:var(--font-h);font-weight:600;font-size:15px;margin-bottom:1rem;">⚠️ Alertas de Estoque Baixo</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Produto</th><th>Categoria</th><th>Em Estoque</th><th>Mínimo</th><th>Status</th><th>Ação</th></tr></thead>
+            <tbody>
+              <tr><td>Heineken 600ml</td><td><span class="badge badge-yellow">Cerveja</span></td><td style="color:var(--danger);font-weight:600;">8 un</td><td>50</td><td><span class="badge badge-red">Crítico</span></td><td><button class="btn btn-sm btn-yellow" onclick="notify('Pedido de reposição enviado!','success')">Repor</button></td></tr>
+              <tr><td>Jack Daniel's 750ml</td><td><span class="badge badge-purple">Destilado</span></td><td style="color:var(--yellow-dark);font-weight:600;">12 un</td><td>20</td><td><span class="badge badge-yellow">Baixo</span></td><td><button class="btn btn-sm btn-yellow" onclick="notify('Pedido enviado ao fornecedor!','success')">Repor</button></td></tr>
+              <tr><td>Coca-Cola 2L</td><td><span class="badge badge-gray">Refrig.</span></td><td style="color:var(--yellow-dark);font-weight:600;">15 un</td><td>30</td><td><span class="badge badge-yellow">Baixo</span></td><td><button class="btn btn-sm btn-yellow" onclick="notify('Pedido enviado!','success')">Repor</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ESTOQUE -->
+    <div class="section" id="sec-estoque">
+      <div class="filter-row">
+        <div class="search-box"><input type="text" placeholder="Buscar produto..." oninput="filterTable(this.value)"></div>
+        <button class="filter-btn active" onclick="filterCat(this,'todos')">Todos</button>
+        <button class="filter-btn" onclick="filterCat(this,'cerveja')">🍺 Cerveja</button>
+        <button class="filter-btn" onclick="filterCat(this,'destilado')">🥃 Destilado</button>
+        <button class="filter-btn" onclick="filterCat(this,'refrigerante')">🥤 Refrig.</button>
+        <button class="filter-btn" onclick="filterCat(this,'vinho')">🍷 Vinho</button>
+        <button class="btn btn-yellow" style="margin-left:auto;" onclick="openModal('modal-produto')">+ Novo Produto</button>
+      </div>
+      <div class="alert-low"><strong>⚠️ 3 produtos</strong>&nbsp;com estoque abaixo do nível mínimo. <span style="margin-left:auto;cursor:pointer;color:var(--text3);" onclick="this.parentElement.style.display='none'">✕</span></div>
+      <div class="card card-sm">
+        <div class="table-wrap">
+          <table id="estoque-table">
+            <thead><tr><th>Produto</th><th>Categoria</th><th>Estoque</th><th>Preço Compra</th><th>Preço Venda</th><th>Margem</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="estoque-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINANCEIRO -->
+    <div class="section" id="sec-financeiro">
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="filterFin(this,'dia')">Hoje</button>
+        <button class="filter-btn" onclick="filterFin(this,'semana')">Semana</button>
+        <button class="filter-btn" onclick="filterFin(this,'mes')">Mês</button>
+        <button class="btn btn-yellow" style="margin-left:auto;" onclick="openModal('modal-transacao')">+ Lançamento</button>
+        <button class="btn btn-outline" onclick="notify('Relatório PDF gerado!','info')">📄 Exportar PDF</button>
+      </div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="kpi yellow">
+          <div class="kpi-icon">📈</div>
+          <div class="kpi-label">Receitas</div>
+          <div class="kpi-value" id="fin-receita">R$ 6.840</div>
+          <div class="kpi-change up">▲ 5% vs ontem</div>
+        </div>
+        <div class="kpi red">
+          <div class="kpi-icon">📉</div>
+          <div class="kpi-label">Despesas Fixas</div>
+          <div class="kpi-value" id="fin-fixas">R$ 2.100</div>
+          <div class="kpi-change" style="color:var(--text3);">Aluguel, salários</div>
+        </div>
+        <div class="kpi green">
+          <div class="kpi-icon">💵</div>
+          <div class="kpi-label">Lucro Líquido</div>
+          <div class="kpi-value" id="fin-lucro" style="color:var(--success);">R$ 4.740</div>
+          <div class="kpi-change up">▲ 9% vs ontem</div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:1rem;">
+        <div style="font-family:var(--font-h);font-weight:600;font-size:15px;margin-bottom:1rem;">Evolução Financeira</div>
+        <svg id="line-svg" viewBox="0 0 600 120" style="width:100%;height:120px;" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F5C518" stop-opacity="0.3"/><stop offset="100%" stop-color="#F5C518" stop-opacity="0"/></linearGradient>
+            <linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9333EA" stop-opacity="0.2"/><stop offset="100%" stop-color="#9333EA" stop-opacity="0"/></linearGradient>
+          </defs>
+          <path id="line-area1" fill="url(#lg1)" stroke="none"/>
+          <path id="line-area2" fill="url(#lg2)" stroke="none"/>
+          <path id="line-path1" fill="none" stroke="#F5C518" stroke-width="2" stroke-linejoin="round"/>
+          <path id="line-path2" fill="none" stroke="#9333EA" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <div style="display:flex;gap:1rem;margin-top:6px;font-size:11px;color:var(--text3);">
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:12px;height:2px;background:var(--yellow);display:inline-block;border-radius:1px;"></span>Receitas</span>
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:12px;height:2px;background:var(--purple-mid);display:inline-block;border-radius:1px;"></span>Despesas</span>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+          <div style="font-family:var(--font-h);font-weight:600;font-size:15px;">Lançamentos Recentes</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Data</th><th>Descrição</th><th>Tipo</th><th>Categoria</th><th>Valor</th></tr></thead>
+            <tbody id="fin-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORNECEDORES -->
+    <div class="section" id="sec-fornecedores">
+      <div class="filter-row">
+        <div class="search-box"><input type="text" placeholder="Buscar fornecedor..."></div>
+        <button class="btn btn-yellow" style="margin-left:auto;" onclick="openModal('modal-fornecedor')">+ Novo Fornecedor</button>
+      </div>
+      <div id="fornecedores-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;"></div>
+    </div>
+
+    <!-- USUÁRIOS -->
+    <div class="section" id="sec-usuarios">
+      <div class="filter-row">
+        <div class="search-box"><input type="text" placeholder="Buscar usuário..." oninput="filterUsuarios(this.value)"></div>
+        <button class="btn btn-yellow" style="margin-left:auto;" onclick="abrirModalUsuario()">+ Novo Usuário</button>
+      </div>
+      <div class="card card-sm">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Usuário</th><th>E-mail</th><th>Perfil</th><th>Status</th><th>Último acesso</th><th>Ações</th></tr></thead>
+            <tbody id="usuarios-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RELATÓRIOS -->
+    <div class="section" id="sec-relatorios">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;">
+        <div class="card" style="cursor:pointer;" onclick="notify('Gerando relatório de estoque...','info')">
+          <div style="font-size:32px;margin-bottom:0.8rem;">📦</div>
+          <div style="font-family:var(--font-h);font-weight:600;margin-bottom:0.4rem;">Relatório de Estoque</div>
+          <div style="font-size:13px;color:var(--text3);">Posição atual, entradas e saídas</div>
+          <div style="margin-top:1rem;font-size:12px;color:var(--yellow);">Exportar PDF →</div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="notify('Gerando relatório financeiro...','info')">
+          <div style="font-size:32px;margin-bottom:0.8rem;">💰</div>
+          <div style="font-family:var(--font-h);font-weight:600;margin-bottom:0.4rem;">Relatório Financeiro</div>
+          <div style="font-size:13px;color:var(--text3);">DRE, receitas e despesas</div>
+          <div style="margin-top:1rem;font-size:12px;color:var(--yellow);">Exportar PDF →</div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="notify('Gerando relatório de movimentação...','info')">
+          <div style="font-size:32px;margin-bottom:0.8rem;">📋</div>
+          <div style="font-family:var(--font-h);font-weight:600;margin-bottom:0.4rem;">Movimentação</div>
+          <div style="font-size:13px;color:var(--text3);">Histórico de entradas e saídas</div>
+          <div style="margin-top:1rem;font-size:12px;color:var(--yellow);">Exportar PDF →</div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="notify('Gerando relatório de fornecedores...','info')">
+          <div style="font-size:32px;margin-bottom:0.8rem;">🤝</div>
+          <div style="font-family:var(--font-h);font-weight:600;margin-bottom:0.4rem;">Fornecedores</div>
+          <div style="font-size:13px;color:var(--text3);">Compras e parceiros</div>
+          <div style="margin-top:1rem;font-size:12px;color:var(--yellow);">Exportar PDF →</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODALS -->
+<div id="modal-produto" class="modal-overlay" style="display:none;">
+  <div class="modal">
+    <div class="modal-title">Novo Produto</div>
+    <div class="field"><label>Nome do Produto</label><input type="text" placeholder="Ex: Heineken 600ml"></div>
+    <div class="form-row">
+      <div class="field"><label>Categoria</label>
+        <select><option>Cerveja</option><option>Destilado</option><option>Refrigerante</option><option>Vinho</option><option>Água</option><option>Outros</option></select>
+      </div>
+      <div class="field"><label>Quantidade em Estoque</label><input type="number" placeholder="0"></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>Preço de Compra (R$)</label><input type="number" step="0.01" placeholder="0,00"></div>
+      <div class="field"><label>Preço de Venda (R$)</label><input type="number" step="0.01" placeholder="0,00"></div>
+    </div>
+    <div class="field"><label>Estoque Mínimo (alerta)</label><input type="number" placeholder="20"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-produto')">Cancelar</button>
+      <button class="btn btn-yellow" onclick="saveProduto()">Salvar Produto</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-movimentar" class="modal-overlay" style="display:none;">
+  <div class="modal">
+    <div class="modal-title" id="mov-title">Movimentar Estoque</div>
+    <div class="field">
+      <label>Produto</label>
+      <input type="text" id="mov-produto-nome" disabled style="opacity:0.6;cursor:not-allowed;">
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Tipo</label>
+        <select id="mov-tipo">
+          <option value="1">+ Entrada</option>
+          <option value="-1">- Saída</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Quantidade</label>
+        <input type="number" id="mov-qtd" placeholder="0" min="1">
+      </div>
+    </div>
+    <div class="field">
+      <label>Estoque Atual</label>
+      <input type="text" id="mov-estoque-atual" disabled style="opacity:0.6;cursor:not-allowed;">
+    </div>
+    <div class="field">
+      <label>Observação (opcional)</label>
+      <input type="text" id="mov-obs" placeholder="Ex: Compra do fornecedor AmBev">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-movimentar')">Cancelar</button>
+      <button class="btn btn-yellow" onclick="confirmarMovimentar()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-transacao" class="modal-overlay" style="display:none;">
+  <div class="modal">
+    <div class="modal-title">Novo Lançamento</div>
+    <div class="field"><label>Tipo</label>
+      <select><option>Entrada (Receita)</option><option>Saída Fixa (Despesa Fixa)</option><option>Saída Inesperada (Despesa Extra)</option></select>
+    </div>
+    <div class="field"><label>Descrição</label><input type="text" placeholder="Ex: Venda para bar do centro"></div>
+    <div class="form-row">
+      <div class="field"><label>Valor (R$)</label><input type="number" step="0.01" placeholder="0,00"></div>
+      <div class="field"><label>Data</label><input type="date"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-transacao')">Cancelar</button>
+      <button class="btn btn-yellow" onclick="saveTrans()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-fornecedor" class="modal-overlay" style="display:none;">
+  <div class="modal">
+    <div class="modal-title">Novo Fornecedor</div>
+    <div class="field"><label>Nome / Razão Social</label><input type="text" placeholder="Ex: Distribuidora ABC Ltda."></div>
+    <div class="form-row">
+      <div class="field"><label>Telefone</label><input type="text" placeholder="(11) 99999-9999"></div>
+      <div class="field"><label>E-mail</label><input type="email" placeholder="contato@fornecedor.com"></div>
+    </div>
+    <div class="field"><label>Endereço</label><input type="text" placeholder="Rua, número, cidade - Estado"></div>
+    <div class="field"><label>Produtos / Serviços Fornecidos</label>
+      <input type="text" placeholder="Ex: Cervejas importadas, destilados premium">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-fornecedor')">Cancelar</button>
+      <button class="btn btn-yellow" onclick="saveForn()">Salvar Fornecedor</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-usuario" class="modal-overlay" style="display:none;">
+  <div class="modal">
+    <div class="modal-title" id="modal-usuario-title">Novo Usuário</div>
+    <div class="field"><label>Nome Completo</label><input type="text" id="u-nome" placeholder="Nome do usuário"></div>
+    <div class="field"><label>E-mail</label><input type="email" id="u-email" placeholder="email@empresa.com"></div>
+    <div class="form-row">
+      <div class="field"><label>Senha</label><input type="password" id="u-senha" placeholder="••••••••"></div>
+      <div class="field"><label>Perfil</label>
+        <select id="u-perfil">
+          <option value="padrao">Usuário Padrão</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" id="u-senha-hint" style="display:none;">
+      <label style="color:var(--text3);font-size:11px;">Deixe a senha em branco para manter a atual</label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-usuario')">Cancelar</button>
+      <button class="btn btn-yellow" id="u-save-btn" onclick="saveUser()">Criar Usuário</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFY -->
+<div class="notify" id="notif"></div>
+
+<script>
+// --- STATE ---
+const state = {
+  user: null,
+  section: 'dashboard',
+  estoque: [
+    {id:1,nome:'Heineken 600ml',cat:'cerveja',estoque:8,compra:5.50,venda:9.90,min:50},
+    {id:2,nome:'Skol Pilsen 350ml',cat:'cerveja',estoque:240,compra:2.20,venda:4.50,min:100},
+    {id:3,nome:'Jack Daniel\'s 750ml',cat:'destilado',estoque:12,compra:89,venda:149,min:20},
+    {id:4,nome:'Johnnie Walker Red',cat:'destilado',estoque:34,compra:105,venda:179,min:15},
+    {id:5,nome:'Coca-Cola 2L',cat:'refrigerante',estoque:15,compra:5.80,venda:9.50,min:30},
+    {id:6,nome:'Guaraná Antarctica 2L',cat:'refrigerante',estoque:88,compra:4.20,venda:7.50,min:40},
+    {id:7,nome:'Vinho Cabernet 750ml',cat:'vinho',estoque:56,compra:28,venda:52,min:20},
+    {id:8,nome:'Budweiser 350ml',cat:'cerveja',estoque:180,compra:2.80,venda:5.50,min:80},
+  ],
+  financeiro: [
+    {data:'2025-01-14',desc:'Venda atacado - Bar Central',tipo:'entrada',cat:'Vendas',val:2400},
+    {data:'2025-01-14',desc:'Venda varejo - cliente PF',tipo:'entrada',cat:'Vendas',val:380},
+    {data:'2025-01-13',desc:'Aluguel depósito',tipo:'fixa',cat:'Fixo',val:-1800},
+    {data:'2025-01-13',desc:'Compra estoque cervejas',tipo:'saida',cat:'Compras',val:-1200},
+    {data:'2025-01-12',desc:'Venda atacado - Restaurante Sol',tipo:'entrada',cat:'Vendas',val:3100},
+    {data:'2025-01-12',desc:'Manutenção câmara fria',tipo:'inesperada',cat:'Extra',val:-450},
+    {data:'2025-01-11',desc:'Venda varejo',tipo:'entrada',cat:'Vendas',val:920},
+  ],
+  fornecedores: [
+    {id:1,nome:'AmBev Distribuição SP',tel:'(11) 3333-4444',email:'sp@ambev.com.br',end:'Av. Industrial, 1200 - Santo André, SP',produtos:'Cervejas Skol, Brahma, Bohemia, Antarctica'},
+    {id:2,nome:'Diageo Brasil Ltda.',tel:'(21) 9876-5432',email:'comercial@diageo.com',end:'Rua do Mercado, 43 - Centro, RJ',produtos:'Johnnie Walker, Smirnoff, Tanqueray'},
+    {id:3,nome:'Coca-Cola FEMSA',tel:'(11) 4040-8080',email:'atacado@ccfemsa.com',end:'Rodovia Anhanguera, km 98 - Cajamar, SP',produtos:'Coca-Cola, Guaraná, Sprite, Fanta'},
+    {id:4,nome:'Cervejaria Petrópolis',tel:'(24) 2233-1122',email:'vendas@petropolis.com.br',end:'Av. do Contorno, 500 - Petrópolis, RJ',produtos:'Itaipava, Crystal, Black Princess'},
+  ],
+  usuarios: [
+    {id:1,nome:'João Carlos',email:'joao@emp.com',senha:'admin123',perfil:'admin',ativo:true,ultimoAcesso:'Hoje, 09:14'},
+    {id:2,nome:'Maria Ana',email:'maria@emp.com',senha:'user123',perfil:'padrao',ativo:true,ultimoAcesso:'Ontem, 16:32'},
+    {id:3,nome:'Rodrigo P.',email:'rodrig@emp.com',senha:'user123',perfil:'padrao',ativo:false,ultimoAcesso:'5 dias atrás'},
+  ],
+  _editUserId: null
+};
+
+// --- AUTH ---
+function fillDemo(type) {
+  if(type==='admin') { document.getElementById('login-email').value='admin@empresa.com'; document.getElementById('login-pass').value='admin123'; }
+  else { document.getElementById('login-email').value='usuario@empresa.com'; document.getElementById('login-pass').value='user123'; }
+}
+function doLogin() {
+  const email = document.getElementById('login-email').value;
+  const pass = document.getElementById('login-pass').value;
+  const comp = document.getElementById('login-company').value;
+  if(!email||!pass){notify('Preencha todos os campos','error');return;}
+  const isAdmin = email.includes('admin') || pass==='admin123';
+  state.user = {email, name: isAdmin ? 'João Carlos' : 'Maria Ana', role: isAdmin ? 'admin' : 'padrao', company: comp};
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  initApp();
+}
+function doLogout() {
+  document.getElementById('app').style.display='none';
+  document.getElementById('auth-screen').style.display='flex';
+}
+
+// --- INIT ---
+function initApp() {
+  const u = state.user;
+  document.getElementById('user-name-display').textContent = u.name;
+  document.getElementById('user-avatar').textContent = u.name.split(' ').map(n=>n[0]).join('').slice(0,2);
+  document.getElementById('user-role-display').textContent = (u.role==='admin'?'Administrador':'Usuário Padrão') + ' · ' + u.company.split(' ')[0];
+  if(u.role!=='admin') document.getElementById('admin-nav').style.display='none';
+  document.getElementById('current-date').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const alerts = state.estoque.filter(p=>p.estoque<p.min).length;
+  if(alerts>0){const b=document.getElementById('badge-alerta');b.style.display='';b.textContent=alerts;}
+  renderEstoque();
+  renderFinanceiro();
+  renderFornecedores();
+  renderUsuarios();
+  buildBarChart();
+  buildLineChart();
+}
+
+// --- NAV ---
+function goTo(s) {
+  document.querySelectorAll('.section').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById('sec-'+s).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(el=>{if(el.textContent.toLowerCase().includes(navMap(s)))el.classList.add('active');});
+  const titles = {dashboard:'Dashboard',estoque:'Estoque de Bebidas',financeiro:'Controle Financeiro',fornecedores:'Gestão de Fornecedores',usuarios:'Gerenciar Usuários',relatorios:'Relatórios'};
+  const subs = {dashboard:'Visão geral do seu negócio',estoque:'Cadastro e movimentação de produtos',financeiro:'Receitas, despesas e lucros',fornecedores:'Parceiros e fornecedores cadastrados',usuarios:'Controle de acesso e permissões',relatorios:'Exportar dados e análises'};
+  document.getElementById('page-header').innerHTML=`<div class="page-title">${titles[s]||s}</div><div class="page-sub">${subs[s]||''}</div>`;
+  state.section=s; closeSidebar();
+}
+function navMap(s){const m={dashboard:'dashboard',estoque:'estoque',financeiro:'financeiro',fornecedores:'fornecedores',usuarios:'usuários',relatorios:'relatórios'};return m[s]||s;}
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('open');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('open');}
+
+// --- ESTOQUE ---
+function renderEstoque(filter='', cat='todos') {
+  const body = document.getElementById('estoque-body');
+  const rows = state.estoque.filter(p=>{
+    const matchCat = cat==='todos'||p.cat===cat;
+    const matchSearch = !filter||p.nome.toLowerCase().includes(filter.toLowerCase());
+    return matchCat&&matchSearch;
+  });
+  body.innerHTML = rows.map(p=>{
+    const margem = (((p.venda-p.compra)/p.venda)*100).toFixed(0);
+    const statusBadge = p.estoque<p.min ? (p.estoque<p.min*0.2?'<span class="badge badge-red">Crítico</span>':'<span class="badge badge-yellow">Baixo</span>') : '<span class="badge badge-green">OK</span>';
+    const catBadge = {cerveja:'badge-yellow',destilado:'badge-purple',refrigerante:'badge-gray',vinho:'badge-purple'}[p.cat]||'badge-gray';
+    const catIcon = {cerveja:'🍺',destilado:'🥃',refrigerante:'🥤',vinho:'🍷'}[p.cat]||'📦';
+    return `<tr>
+      <td style="font-weight:500;color:var(--text);">${p.nome}</td>
+      <td><span class="badge ${catBadge}">${catIcon} ${p.cat}</span></td>
+      <td><span style="color:${p.estoque<p.min?'var(--danger)':p.estoque<p.min*1.5?'var(--yellow)':'var(--success)'};font-weight:600;">${p.estoque} un</span></td>
+      <td>R$ ${p.compra.toFixed(2)}</td>
+      <td>R$ ${p.venda.toFixed(2)}</td>
+      <td><div class="progress-bar" style="width:70px;display:inline-block;"><div class="progress-fill" style="width:${margem}%;background:${margem>40?'var(--success)':margem>25?'var(--yellow)':'var(--danger)'};"></div></div> <span style="font-size:11px;color:var(--text3);margin-left:4px;">${margem}%</span></td>
+      <td>${statusBadge}</td>
+      <td><div class="action-row">
+        <button class="btn btn-sm btn-outline" onclick="movimentar(${p.id},1)">+ Entrada</button>
+        <button class="btn btn-sm btn-ghost" onclick="movimentar(${p.id},-1)">- Saída</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+let _movId = null;
+function movimentar(id, dir) {
+  const p = state.estoque.find(x => x.id === id);
+  if (!p) return;
+  _movId = id;
+  document.getElementById('mov-titulo') // ignore
+  document.getElementById('mov-title').textContent = dir > 0 ? '+ Entrada de Estoque' : '- Saída de Estoque';
+  document.getElementById('mov-produto-nome').value = p.nome;
+  document.getElementById('mov-estoque-atual').value = p.estoque + ' unidades';
+  document.getElementById('mov-tipo').value = String(dir);
+  document.getElementById('mov-qtd').value = '';
+  document.getElementById('mov-obs').value = '';
+  openModal('modal-movimentar');
+}
+function confirmarMovimentar() {
+  const p = state.estoque.find(x => x.id === _movId);
+  if (!p) return;
+  const dir = parseInt(document.getElementById('mov-tipo').value);
+  const qtdStr = document.getElementById('mov-qtd').value;
+  const qtd = parseInt(qtdStr);
+  if (!qtdStr || isNaN(qtd) || qtd <= 0) { notify('Informe uma quantidade válida.', 'error'); return; }
+  if (dir < 0 && qtd > p.estoque) { notify(`Quantidade maior que o estoque disponível (${p.estoque} un).`, 'error'); return; }
+  p.estoque = Math.max(0, p.estoque + (dir > 0 ? qtd : -qtd));
+  closeModal('modal-movimentar');
+  renderEstoque();
+  notify(`${dir > 0 ? 'Entrada' : 'Saída'} de ${qtd} unidades registrada para ${p.nome}`, dir > 0 ? 'success' : 'info');
+}
+function filterTable(v){state._searchFilter=v;renderEstoque(v,state._catFilter||'todos');}
+function filterCat(el,cat){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  state._catFilter=cat;
+  renderEstoque(state._searchFilter||'',cat);
+}
+
+// --- FINANCEIRO ---
+function renderFinanceiro() {
+  const body = document.getElementById('fin-body');
+  body.innerHTML = state.financeiro.map(t=>{
+    const isPos=t.tipo==='entrada';
+    const valColor=isPos?'var(--success)':'var(--danger)';
+    const badge=t.tipo==='entrada'?'badge-green':t.tipo==='fixa'?'badge-red':'badge-yellow';
+    const tLabel=t.tipo==='entrada'?'Entrada':t.tipo==='fixa'?'Despesa Fixa':'Despesa Extra';
+    const dt=new Date(t.data).toLocaleDateString('pt-BR');
+    return `<tr>
+      <td style="color:var(--text3);">${dt}</td>
+      <td style="color:var(--text);">${t.desc}</td>
+      <td><span class="badge ${badge}">${tLabel}</span></td>
+      <td><span class="badge badge-gray">${t.cat}</span></td>
+      <td style="font-weight:600;color:${valColor};">${isPos?'+':''}R$ ${Math.abs(t.val).toLocaleString('pt-BR',{minimumFractionDigits:2})}</td>
+    </tr>`;
+  }).join('');
+}
+function filterFin(el,p){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  const vals={dia:['6.840','2.100','4.740'],semana:['38.200','11.400','26.800'],mes:['47.300','14.800','32.500']};
+  const v=vals[p];
+  document.getElementById('fin-receita').textContent='R$ '+v[0];
+  document.getElementById('fin-fixas').textContent='R$ '+v[1];
+  document.getElementById('fin-lucro').textContent='R$ '+v[2];
+  buildLineChart(p);
+}
+
+// --- FORNECEDORES ---
+function renderFornecedores() {
+  const grid = document.getElementById('fornecedores-grid');
+  grid.innerHTML = state.fornecedores.map(f=>`
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.8rem;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="avatar" style="width:38px;height:38px;font-size:13px;border-radius:10px;">${f.nome.split(' ').slice(0,2).map(w=>w[0]).join('')}</div>
+          <div>
+            <div style="font-weight:600;font-size:14px;">${f.nome}</div>
+            <div style="font-size:12px;color:var(--text3);">${f.tel}</div>
+          </div>
+        </div>
+        <span class="badge badge-green" style="font-size:9px;">Ativo</span>
+      </div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:4px;">📍 ${f.end}</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:0.8rem;">📧 ${f.email}</div>
+      <div style="font-size:12px;color:var(--purple-mid);background:var(--purple-light);border-radius:6px;padding:6px 8px;color:var(--purple);margin-bottom:0.8rem;">
+        📦 ${f.produtos}
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm btn-outline" style="flex:1;" onclick="notify('Editando fornecedor...','info')">Editar</button>
+        <button class="btn btn-sm btn-danger" onclick="delForn(${f.id})">Excluir</button>
+      </div>
+    </div>
+  `).join('');
+}
+function delForn(id){state.fornecedores=state.fornecedores.filter(f=>f.id!==id);renderFornecedores();notify('Fornecedor removido','error');}
+
+// --- CHARTS ---
+function buildBarChart() {
+  const container = document.getElementById('bar-chart');
+  const days = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+  const rev = [3200,4100,2800,5200,3900,6100,4800];
+  const exp = [1800,2200,1500,2800,2100,3200,2500];
+  const maxV = Math.max(...rev);
+  container.innerHTML = days.map((d,i)=>`
+    <div class="bar-wrap">
+      <div style="position:relative;display:flex;gap:2px;align-items:flex-end;flex:1;width:100%;">
+        <div class="bar" style="background:var(--yellow);height:${(rev[i]/maxV)*110}px;flex:1;opacity:0.9;"></div>
+        <div class="bar" style="background:var(--purple-mid);height:${(exp[i]/maxV)*110}px;flex:1;opacity:0.7;"></div>
+      </div>
+      <div class="bar-lbl">${d}</div>
+    </div>
+  `).join('');
+}
+
+function buildLineChart(period='dia') {
+  const pts = {
+    dia: {r:[30,45,38,60,52,70,65,80,72,85],e:[20,28,22,35,30,42,38,48,45,52]},
+    semana: {r:[120,180,160,220,200,280,240,310,290,350],e:[80,110,95,130,120,160,145,185,170,200]},
+    mes: {r:[500,750,680,900,820,1100,980,1250,1100,1400],e:[300,450,400,550,480,650,580,720,650,800]}
+  };
+  const data = pts[period]||pts.dia;
+  const W=600, H=110, pad=10;
+  const allV=[...data.r,...data.e];
+  const minV=Math.min(...allV)*0.9, maxV=Math.max(...allV)*1.05;
+  const xStep=(W-pad*2)/(data.r.length-1);
+  const scaleY=v=>(H-pad*2)*((maxV-v)/(maxV-minV))+pad;
+  const pts1=data.r.map((v,i)=>[pad+i*xStep,scaleY(v)]);
+  const pts2=data.e.map((v,i)=>[pad+i*xStep,scaleY(v)]);
+  const pStr=pts=>pts.map(([x,y])=>x+','+y).join(' L ');
+  const aStr=(pts,bottom)=>`M ${pts[0][0]},${bottom} L ${pStr(pts)} L ${pts[pts.length-1][0]},${bottom} Z`;
+  document.getElementById('line-path1').setAttribute('d','M '+pStr(pts1));
+  document.getElementById('line-path2').setAttribute('d','M '+pStr(pts2));
+  document.getElementById('line-area1').setAttribute('d',aStr(pts1,H-pad));
+  document.getElementById('line-area2').setAttribute('d',aStr(pts2,H-pad));
+}
+
+// --- MODALS ---
+function openModal(id){document.getElementById(id).style.display='flex';}
+function closeModal(id){document.getElementById(id).style.display='none';}
+document.addEventListener('click',e=>{if(e.target.classList.contains('modal-overlay'))e.target.style.display='none';});
+
+function saveProduto(){closeModal('modal-produto');notify('Produto cadastrado com sucesso!','success');}
+function saveTrans(){
+  closeModal('modal-transacao');
+  renderFinanceiro();
+  notify('Lançamento registrado!','success');
+}
+function saveForn(){
+  const n=state.fornecedores.length;
+  state.fornecedores.push({id:n+1,nome:'Novo Fornecedor',tel:'(11) 00000-0000',email:'novo@forn.com',end:'Endereço não informado',produtos:'A definir'});
+  closeModal('modal-fornecedor');
+  renderFornecedores();
+  notify('Fornecedor cadastrado!','success');
+}
+// --- USUÁRIOS ---
+function renderUsuarios(filter='') {
+  const body = document.getElementById('usuarios-body');
+  if (!body) return;
+  const lista = state.usuarios.filter(u => {
+    if (!filter) return true;
+    return u.nome.toLowerCase().includes(filter.toLowerCase()) || u.email.toLowerCase().includes(filter.toLowerCase());
+  });
+  body.innerHTML = lista.map(u => {
+    const iniciais = u.nome.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+    const perfilBadge = u.perfil==='admin' ? '<span class="badge badge-yellow">Admin</span>' : '<span class="badge badge-purple">Padrão</span>';
+    const statusBadge = u.ativo ? '<span class="badge badge-green">Ativo</span>' : '<span class="badge badge-red">Inativo</span>';
+    const toggleBtn = u.ativo
+      ? `<button class="btn btn-sm btn-danger" onclick="toggleUsuario(${u.id})">Desativar</button>`
+      : `<button class="btn btn-sm btn-success" onclick="toggleUsuario(${u.id})">Ativar</button>`;
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar" style="width:28px;height:28px;font-size:11px;">${iniciais}</div>${u.nome}</div></td>
+      <td>${u.email}</td>
+      <td>${perfilBadge}</td>
+      <td>${statusBadge}</td>
+      <td style="color:var(--text3);font-size:13px;">${u.ultimoAcesso}</td>
+      <td><div class="action-row">
+        <button class="btn btn-sm btn-outline" onclick="editarUsuario(${u.id})">Editar</button>
+        ${toggleBtn}
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function filterUsuarios(v) { renderUsuarios(v); }
+
+function abrirModalUsuario() {
+  state._editUserId = null;
+  document.getElementById('modal-usuario-title').textContent = 'Novo Usuário';
+  document.getElementById('u-save-btn').textContent = 'Criar Usuário';
+  document.getElementById('u-nome').value = '';
+  document.getElementById('u-email').value = '';
+  document.getElementById('u-senha').value = '';
+  document.getElementById('u-perfil').value = 'padrao';
+  document.getElementById('u-senha-hint').style.display = 'none';
+  openModal('modal-usuario');
+}
+
+function editarUsuario(id) {
+  const u = state.usuarios.find(x => x.id === id);
+  if (!u) return;
+  state._editUserId = id;
+  document.getElementById('modal-usuario-title').textContent = 'Editar Usuário';
+  document.getElementById('u-save-btn').textContent = 'Salvar Alterações';
+  document.getElementById('u-nome').value = u.nome;
+  document.getElementById('u-email').value = u.email;
+  document.getElementById('u-senha').value = '';
+  document.getElementById('u-perfil').value = u.perfil;
+  document.getElementById('u-senha-hint').style.display = 'block';
+  openModal('modal-usuario');
+}
+
+function toggleUsuario(id) {
+  const u = state.usuarios.find(x => x.id === id);
+  if (!u) return;
+  // Impede desativar o próprio usuário logado
+  if (u.email === state.user.email) { notify('Você não pode desativar seu próprio usuário.', 'error'); return; }
+  u.ativo = !u.ativo;
+  renderUsuarios();
+  notify(u.ativo ? `${u.nome} foi ativado com sucesso!` : `${u.nome} foi desativado.`, u.ativo ? 'success' : 'info');
+}
+
+function saveUser() {
+  const nome = document.getElementById('u-nome').value.trim();
+  const email = document.getElementById('u-email').value.trim();
+  const senha = document.getElementById('u-senha').value.trim();
+  const perfil = document.getElementById('u-perfil').value;
+
+  if (!nome) { notify('Informe o nome do usuário.', 'error'); return; }
+  if (!email || !email.includes('@')) { notify('Informe um e-mail válido.', 'error'); return; }
+
+  const isEditing = state._editUserId !== null;
+
+  // Verifica e-mail duplicado (exceto ao editar o mesmo usuário)
+  const duplicado = state.usuarios.find(u => u.email === email && u.id !== state._editUserId);
+  if (duplicado) { notify('Este e-mail já está cadastrado.', 'error'); return; }
+
+  if (isEditing) {
+    const u = state.usuarios.find(x => x.id === state._editUserId);
+    u.nome = nome;
+    u.email = email;
+    u.perfil = perfil;
+    if (senha) u.senha = senha;
+    closeModal('modal-usuario');
+    renderUsuarios();
+    notify('Usuário atualizado com sucesso!', 'success');
+  } else {
+    if (!senha) { notify('Informe uma senha para o novo usuário.', 'error'); return; }
+    const novoId = Math.max(...state.usuarios.map(u => u.id)) + 1;
+    state.usuarios.push({
+      id: novoId, nome, email, senha, perfil, ativo: true,
+      ultimoAcesso: 'Nunca acessou'
+    });
+    closeModal('modal-usuario');
+    renderUsuarios();
+    notify(`Usuário "${nome}" criado com sucesso!`, 'success');
+  }
+}
+
+// --- NOTIFY ---
+let notifTimer;
+function notify(msg,type='info'){
+  const el=document.getElementById('notif');
+  el.textContent=msg;
+  el.className='notify show '+(type||'info');
+  clearTimeout(notifTimer);
+  notifTimer=setTimeout(()=>el.classList.remove('show'),3500);
+}
+</script>
+</body>
+</html>
